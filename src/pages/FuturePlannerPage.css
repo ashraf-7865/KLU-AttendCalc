@@ -1,0 +1,649 @@
+/* ===== Future Attendance Planner Page ===== */
+
+/* ── Page wrapper ── */
+.fpp-page {
+  flex: 1;
+  padding: var(--spacing-xl) 0 var(--spacing-2xl);
+}
+
+/* ── Back button ── */
+.fpp-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  background: none;
+  border: none;
+  color: var(--color-accent);
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0;
+  margin-bottom: var(--spacing-xl);
+  transition: gap var(--transition-fast), color var(--transition-fast);
+  outline: none;
+}
+
+.fpp-back-btn:hover {
+  color: var(--color-accent-hover);
+  gap: calc(var(--spacing-xs) + 3px);
+}
+
+.fpp-back-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.fpp-back-btn__arrow {
+  font-size: 1rem;
+  transition: transform var(--transition-fast);
+}
+
+.fpp-back-btn:hover .fpp-back-btn__arrow {
+  transform: translateX(-3px);
+}
+
+/* ── Page header ── */
+.fpp-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-xl);
+}
+
+.fpp-header__icon {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-accent-light);
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+  color: var(--color-accent);
+}
+
+.fpp-header__icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.fpp-header__icon img.calc-icon-img {
+  width: 44px;
+  height: 44px;
+  display: block;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+}
+
+.fpp-header__title {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.fpp-header__subtitle {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  margin-top: 3px;
+  line-height: 1.5;
+}
+
+/* ── Top-level disclaimer (projection note) ── */
+.fpp-top-disclaimer {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  background-color: var(--color-accent-light);
+  border-left: 3px solid var(--color-accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 10px var(--spacing-md);
+  line-height: 1.55;
+  margin-bottom: var(--spacing-xl);
+}
+
+/* ── Main card ── */
+.fpp-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xl);
+  box-shadow: var(--shadow-card);
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+}
+
+/* ── Section heading ── */
+.fpp-section-heading {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--color-text-muted);
+  margin-bottom: var(--spacing-sm);
+}
+
+/* ── Component selector ── */
+.fpp-component-selector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.fpp-selector-note {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.fpp-component-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.fpp-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  min-height: 40px;
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+  outline: none;
+}
+
+.fpp-toggle:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background-color: var(--color-accent-light);
+}
+
+.fpp-toggle:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.fpp-toggle--selected {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.fpp-toggle__key {
+  font-size: 1rem;
+  font-weight: 800;
+  min-width: 16px;
+  text-align: center;
+}
+
+/* ── Selection error ── */
+.fpp-selection-error {
+  font-size: 0.8125rem;
+  color: var(--color-error);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.fpp-selection-error::before {
+  content: '⚠';
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+/* ── Component inputs area (subject data) ── */
+.fpp-subject-area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+/* ── Single component block ── */
+.fpp-component-block {
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.fpp-component-block__title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fpp-component-block__badge {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-accent);
+  background-color: var(--color-accent-light);
+  border-radius: 4px;
+  padding: 2px 7px;
+}
+
+.fpp-component-block__fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md);
+}
+
+/* ── Generic field (label + input + error) ── */
+.fpp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fpp-field__label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.fpp-field__input {
+  width: 100%;
+  padding: 10px 14px;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  color: var(--color-text-primary);
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+  outline: none;
+  min-height: 44px;
+  -moz-appearance: textfield;
+}
+
+.fpp-field__input::-webkit-outer-spin-button,
+.fpp-field__input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.fpp-field__input:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(26, 107, 92, 0.12);
+}
+
+.fpp-field--error .fpp-field__input {
+  border-color: var(--color-error);
+}
+
+.fpp-field--error .fpp-field__input:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.fpp-field__error {
+  font-size: 0.75rem;
+  color: var(--color-error);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fpp-field__error::before {
+  content: '⚠';
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+/* ── Action buttons ── */
+.fpp-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+.fpp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 24px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  border: none;
+  border-radius: var(--radius-md);
+  min-height: 44px;
+  transition: background-color var(--transition-fast), transform var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.fpp-btn:active {
+  transform: scale(0.98);
+}
+
+.fpp-btn--primary {
+  background-color: var(--color-accent);
+  color: #ffffff;
+  flex: 1;
+}
+
+.fpp-btn--primary:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.fpp-btn--secondary {
+  background-color: var(--color-surface-alt);
+  color: var(--color-text-secondary);
+  border: 1.5px solid var(--color-border);
+}
+
+.fpp-btn--secondary:hover {
+  background-color: var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.fpp-btn--add {
+  background-color: var(--color-surface-alt);
+  color: var(--color-accent);
+  border: 1.5px dashed var(--color-accent);
+  padding: 10px 20px;
+}
+
+.fpp-btn--add:hover {
+  background-color: var(--color-accent-light);
+  border-style: solid;
+}
+
+/* ── Plans section ── */
+.fpp-plans-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.fpp-plans-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+.fpp-plans-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--spacing-md);
+}
+
+/* ── Plan card ── */
+.fpp-plan-card {
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.fpp-plan-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background-color: var(--color-surface-alt);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.fpp-plan-card__title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.fpp-plan-card__remove-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: none;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  line-height: 1;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.fpp-plan-card__remove-btn:hover {
+  background-color: #fee2e2;
+  color: var(--color-below75-primary);
+}
+
+.fpp-plan-card__body {
+  padding: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  flex: 1;
+}
+
+/* ── Plan component group (future conducted + future attended per component) ── */
+.fpp-plan-component-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.fpp-plan-component-group:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.fpp-plan-component-group__title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── Plan field (future classes per component) ── */
+.fpp-plan-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fpp-plan-field__label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.fpp-plan-field__input {
+  width: 100%;
+  padding: 8px 12px;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  color: var(--color-text-primary);
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  outline: none;
+  min-height: 40px;
+  -moz-appearance: textfield;
+}
+
+.fpp-plan-field__input::-webkit-outer-spin-button,
+.fpp-plan-field__input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.fpp-plan-field__input:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(26, 107, 92, 0.12);
+}
+
+.fpp-plan-field--error .fpp-plan-field__input {
+  border-color: var(--color-error);
+}
+
+.fpp-plan-field--error .fpp-plan-field__input:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.fpp-plan-field__error {
+  font-size: 0.72rem;
+  color: var(--color-error);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.fpp-plan-field__error::before {
+  content: '⚠';
+  font-size: 0.65rem;
+  line-height: 1;
+}
+
+/* ── Result area inside a plan card ── */
+.fpp-plan-result {
+  margin-top: var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: result-fade-in 220ms ease;
+}
+
+.fpp-plan-result__label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  opacity: 0.7;
+}
+
+.fpp-plan-result__breakdown {
+  font-size: 0.78rem;
+  opacity: 0.8;
+  margin-bottom: 2px;
+}
+
+.fpp-plan-result__pct {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.fpp-plan-result__status {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.fpp-plan-result__note {
+  font-size: 0.72rem;
+  opacity: 0.72;
+  line-height: 1.45;
+  margin-top: 2px;
+}
+
+/* Eligible (≥ 85%) */
+.fpp-plan-result--eligible {
+  background-color: var(--color-eligible-bg);
+  border: 1.5px solid var(--color-eligible-border);
+}
+.fpp-plan-result--eligible .fpp-plan-result__pct    { color: var(--color-eligible-primary); }
+.fpp-plan-result--eligible .fpp-plan-result__status { color: var(--color-eligible-text);    }
+.fpp-plan-result--eligible .fpp-plan-result__label  { color: var(--color-eligible-text);    }
+
+/* Below 85% (75–84%) */
+.fpp-plan-result--below85 {
+  background-color: var(--color-below85-bg);
+  border: 1.5px solid var(--color-below85-border);
+}
+.fpp-plan-result--below85 .fpp-plan-result__pct    { color: var(--color-below85-primary); }
+.fpp-plan-result--below85 .fpp-plan-result__status { color: var(--color-below85-text);    }
+.fpp-plan-result--below85 .fpp-plan-result__label  { color: var(--color-below85-text);    }
+
+/* Below 75% */
+.fpp-plan-result--below75 {
+  background-color: var(--color-below75-bg);
+  border: 1.5px solid var(--color-below75-border);
+}
+.fpp-plan-result--below75 .fpp-plan-result__pct    { color: var(--color-below75-primary); }
+.fpp-plan-result--below75 .fpp-plan-result__status { color: var(--color-below75-text);    }
+.fpp-plan-result--below75 .fpp-plan-result__label  { color: var(--color-below75-text);    }
+
+/* ── Weighting disclaimer (near results) ── */
+.fpp-weighting-note {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  background-color: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  line-height: 1.55;
+}
+
+.fpp-weighting-note strong {
+  color: var(--color-text-secondary);
+}
+
+/* ── Bottom disclaimer ── */
+.fpp-disclaimer {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--spacing-md);
+  line-height: 1.55;
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .fpp-page {
+    padding: var(--spacing-lg) 0 var(--spacing-xl);
+  }
+
+  .fpp-card {
+    padding: var(--spacing-lg);
+  }
+
+  .fpp-header__title {
+    font-size: 1.2rem;
+  }
+
+  .fpp-component-block__fields {
+    grid-template-columns: 1fr;
+  }
+
+  .fpp-plans-grid {
+    grid-template-columns: 1fr;
+  }
+}

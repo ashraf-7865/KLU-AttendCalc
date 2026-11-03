@@ -1,0 +1,207 @@
+/*
+ * ═══════════════════════════════════════════════════════════
+ *  KLU AttendCalc — VERSION B: DARK THEME EXPERIMENT
+ *  ─────────────────────────────────────────────────────────
+ *  This file overrides the CSS custom properties defined in
+ *  index.css. It does NOT touch any component structure,
+ *  calculator logic, Web3Forms integration, formulas,
+ *  routing, or responsive behaviour.
+ *
+ *  TO RESTORE VERSION A (light theme):
+ *    Comment out or remove the import of this file in
+ *    src/main.jsx:
+ *      // import './theme-dark.css'
+ *
+ *  The entire dark theme lives here and in the three
+ *  targeted overrides at the bottom of this file.
+ * ═══════════════════════════════════════════════════════════
+ */
+
+/* ─────────────────────────────────────────────────────────
+   DARK PALETTE — CSS CUSTOM PROPERTY OVERRIDES
+   All token names are identical to the light theme in
+   index.css so every component picks them up automatically.
+   ───────────────────────────────────────────────────────── */
+:root {
+
+  /* ── Surface / Background ── */
+  --color-bg:           #0F1110;   /* deep near-black, warm-tinted, not pure #000 */
+  --color-surface:      #171A18;   /* card / panel surface */
+  --color-surface-alt:  #1E2220;   /* elevated surface — inner blocks, alt sections */
+  --color-border:       #2A302D;   /* subtle charcoal separator */
+  --color-border-strong:#38413D;   /* stronger border for active/hover contexts */
+
+  /* ── Typography ── */
+  --color-text-primary:  #F5F5F2;  /* warm off-white — headings, labels */
+  --color-text-secondary:#A7ADA8;  /* muted gray — body copy, descriptions */
+  --color-text-muted:    #656B66;  /* very muted — eyebrows, placeholders, ordinals */
+  --color-text-graphite: #8D9490;  /* card icon color — softer than primary on dark */
+
+  /* ── Accent — refined teal, used sparingly ── */
+  --color-accent:        #2A9D8F;  /* primary teal — buttons, links, active states */
+  --color-accent-hover:  #33B5A5;  /* slightly brighter teal for hover */
+  --color-accent-light:  #1A2B28;  /* dark teal tint — badge backgrounds, active fills */
+  --color-accent-muted:  #3D6E69;  /* muted teal — borders, subtle accents */
+
+  /* ── Header ── */
+  --color-header-bg: rgba(15, 17, 16, 0.94); /* dark bg + slight transparency for blur */
+
+  /* ── Status Colors — dark-mode variants ──
+     Semantics are preserved: green = eligible, amber = warning, red = below-target.
+     Backgrounds are very dark tints; text/primary uses vivid enough values to
+     remain clearly readable on those dark surfaces.
+  */
+
+  /* Eligible / >=85% — dark green */
+  --color-eligible-bg:      #0E1F14;
+  --color-eligible-border:  #1E4D2A;
+  --color-eligible-primary: #4ADE80;
+  --color-eligible-text:    #6EE79A;
+
+  /* Below 85% / 75-84% — dark amber */
+  --color-below85-bg:      #1F1608;
+  --color-below85-border:  #4A3410;
+  --color-below85-primary: #FBBF24;
+  --color-below85-text:    #F6A823;
+
+  /* Below 75% — dark red */
+  --color-below75-bg:      #1F0D0D;
+  --color-below75-border:  #4A1A1A;
+  --color-below75-primary: #F87171;
+  --color-below75-text:    #FCA5A5;
+
+  /* ── Error ── */
+  --color-error:        #F87171;
+  --color-error-bg:     #1F0D0D;
+  --color-error-border: #4A1A1A;
+
+  /* ── Shadows — deeper for dark surfaces ── */
+  --shadow-card:       0 1px 3px rgba(0,0,0,0.35), 0 1px 2px rgba(0,0,0,0.25);
+  --shadow-card-hover: 0 4px 20px rgba(0,0,0,0.50), 0 2px 6px rgba(0,0,0,0.35);
+  --shadow-header:     0 1px 0 var(--color-border);
+}
+
+/* ─────────────────────────────────────────────────────────
+   HARD-CODED COLOR OVERRIDES
+   A small number of per-component / per-page rules use
+   literal hex values instead of CSS variables. We override
+   only those here, keeping them semantically correct in
+   dark mode.
+   ───────────────────────────────────────────────────────── */
+
+/* ── CalculatorCard.css — hover border is hard-coded #aab0bd ── */
+.calc-card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.30);
+}
+
+/* ── BunkCalculatorPage.css — "zero bunks" pill uses hard-coded #7f1d1d / #fee2e2 ── */
+.bac-result--below-target .bac-result__zero {
+  color: #FCA5A5;
+  background-color: #2A0F0F;
+}
+
+/* ── FuturePlannerPage.css — plan card remove-btn uses hard-coded #fee2e2 ── */
+.fpp-plan-card__remove-btn:hover {
+  background-color: #2A0F0F;
+  color: var(--color-below75-primary);
+}
+
+/* ─────────────────────────────────────────────────────────
+   FORM INPUT AUTOFILL — prevent browser-injected white bg
+   ───────────────────────────────────────────────────────── */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-text-primary);
+  -webkit-box-shadow: 0 0 0 1000px var(--color-bg) inset;
+  box-shadow: 0 0 0 1000px var(--color-bg) inset;
+  caret-color: var(--color-text-primary);
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* ─────────────────────────────────────────────────────────
+   FEEDBACK FORM — secondary button receives stronger border
+   so it remains clearly visible on dark surfaces
+   ───────────────────────────────────────────────────────── */
+.feedback-btn--secondary {
+  background-color: var(--color-surface-alt);
+  color: var(--color-text-secondary);
+  border: 1.5px solid var(--color-border-strong);
+}
+
+.feedback-btn--secondary:hover {
+  background-color: var(--color-border);
+  color: var(--color-text-primary);
+}
+
+/* ─────────────────────────────────────────────────────────
+   SELECT CHEVRON — update the inline SVG stroke so the
+   dropdown arrow is visible on dark backgrounds
+   ───────────────────────────────────────────────────────── */
+.feedback-field__select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23656B66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+/* ─────────────────────────────────────────────────────────
+   MODAL — deeper overlay + stronger shadow for dark page
+   ───────────────────────────────────────────────────────── */
+.modal-overlay {
+  background-color: rgba(0, 0, 0, 0.65);
+}
+
+.modal-box {
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.60);
+}
+
+/* ─────────────────────────────────────────────────────────
+   FOCUS RINGS — update the hard-coded rgba teal shadows to
+   match the dark-theme accent (#2A9D8F)
+   ───────────────────────────────────────────────────────── */
+.form-field__input:focus {
+  box-shadow: 0 0 0 3px rgba(42, 157, 143, 0.20);
+}
+
+.bac-field__input:focus,
+.oac-field__input:focus,
+.fac-field__input:focus,
+.rac-field__input:focus,
+.fpp-field__input:focus,
+.fpp-plan-field__input:focus,
+.feedback-field__input:focus {
+  box-shadow: 0 0 0 3px rgba(42, 157, 143, 0.20);
+}
+
+/* ─────────────────────────────────────────────────────────
+   CONTACT OPTION CHECK — inner shadow uses accent-light bg
+   ───────────────────────────────────────────────────────── */
+.feedback-contact-option--selected .feedback-contact-option__check {
+  box-shadow: inset 0 0 0 3px var(--color-accent-light);
+}
+
+/* ─────────────────────────────────────────────────────────
+   SCROLLBAR — subtle dark scrollbar (webkit browsers)
+   ───────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}

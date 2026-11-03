@@ -1,0 +1,208 @@
+/* ===== Header ===== */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: var(--color-header-bg);
+  border-bottom: 1px solid var(--color-border);
+  padding: 10px 0;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+}
+
+/* ── Brand / Logo ── */
+.header__brand {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.header__logo-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+  border-radius: var(--radius-sm);
+  outline: none;
+  max-width: 100%;
+}
+
+.header__logo-link:hover {
+  text-decoration: none;
+}
+
+.header__logo-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* Transparent PNG — preserve aspect ratio, prevent oversized rendering, with subtle brand glow */
+.header__logo-img {
+  display: block;
+  width: 212px;
+  max-width: 100%;
+  height: auto;
+  max-height: 56px;
+  object-fit: contain;
+  object-position: left center;
+  flex-shrink: 1;
+  filter: drop-shadow(0 1px 2px rgba(26, 107, 92, 0.18)) drop-shadow(0 0 8px rgba(36, 138, 118, 0.16));
+  transition: filter var(--transition-fast), transform var(--transition-fast);
+}
+
+.header__logo-link:hover .header__logo-img {
+  filter: drop-shadow(0 1px 3px rgba(26, 107, 92, 0.24)) drop-shadow(0 0 11px rgba(36, 138, 118, 0.22));
+}
+
+/* ── Navigation ── */
+.header__nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.header__nav-link {
+  font-size: 0.9125rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+  outline: none;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.header__nav-link:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-alt);
+  text-decoration: none;
+}
+
+.header__nav-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .header__inner {
+    gap: 12px;
+  }
+
+  .header__logo-img {
+    width: 185px;
+    max-height: 52px;
+  }
+
+  .header__nav-link {
+    padding: 6px 8px;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .header {
+    padding: 8px 0;
+  }
+
+  .header__inner {
+    padding-left: 12px;
+    padding-right: 12px;
+    gap: 8px;
+  }
+
+  .header__logo-img {
+    width: 150px;
+    max-height: 63px;
+    filter: drop-shadow(0 1px 2px rgba(26, 107, 92, 0.16)) drop-shadow(0 0 5px rgba(36, 138, 118, 0.14));
+  }
+
+  .header__nav {
+    gap: 3px;
+    align-self: center;
+    transform: translateY(9px);
+  }
+
+  .header__nav-link {
+    font-size: 0.8rem;
+    padding: 6px 7px;
+    min-height: 32px;
+  }
+}
+
+@media (max-width: 390px) {
+  .header {
+    padding: 8px 0;
+  }
+
+  .header__inner {
+    padding-left: 12px;
+    padding-right: 12px;
+    gap: 6px;
+  }
+
+  .header__logo-img {
+    width: 144px;
+    max-height: 60px;
+    filter: drop-shadow(0 1px 2px rgba(26, 107, 92, 0.16)) drop-shadow(0 0 4px rgba(36, 138, 118, 0.13));
+  }
+
+  .header__nav {
+    gap: 2.5px;
+    align-self: center;
+    transform: translateY(9px);
+  }
+
+  .header__nav-link {
+    font-size: 0.76rem;
+    padding: 5px 5.5px;
+    min-height: 30px;
+  }
+}
+
+@media (max-width: 360px) {
+  .header {
+    padding: 7px 0;
+  }
+
+  .header__inner {
+    padding-left: 12px;
+    padding-right: 12px;
+    gap: 4px;
+  }
+
+  .header__logo-img {
+    width: 138px;
+    max-height: 58px;
+    filter: drop-shadow(0 1px 1px rgba(26, 107, 92, 0.14)) drop-shadow(0 0 3px rgba(36, 138, 118, 0.12));
+  }
+
+  .header__nav {
+    gap: 2px;
+    align-self: center;
+    transform: translateY(9px);
+  }
+
+  .header__nav-link {
+    font-size: 0.7375rem;
+    padding: 5px 4.5px;
+    min-height: 30px;
+  }
+}

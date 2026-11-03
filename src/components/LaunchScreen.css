@@ -1,0 +1,167 @@
+/* ===================================================
+   LaunchScreen — branded entry animation
+   Sits above everything (z-index 9999) and removes
+   itself from the DOM after the animation completes.
+   =================================================== */
+
+/* ── Overlay ── */
+.launch-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background-color: var(--color-bg);          /* warm off-white — Version A */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* UI-02: use height:100% alongside inset:0 for maximum viewport coverage */
+  min-height: 100dvh;
+  transition: opacity 400ms ease, visibility 400ms ease;
+  opacity: 1;
+  visibility: visible;
+  overflow: hidden;
+}
+
+/* Fade-out state */
+.launch-screen--out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ── Centre container ── */
+.launch-screen__center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  /* UI-05: wider container so 260px logo has room */
+  max-width: min(90vw, 360px);
+  width: 100%;
+  text-align: center;
+}
+
+/* ── Brand mark ── */
+.launch-screen__mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-accent);                  /* deep teal */
+  opacity: 0;
+  transform: scale(0.8) translateY(10px);
+  transition:
+    opacity  450ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 450ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.launch-screen__mark--visible {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.launch-screen__logo-img {
+  display: block;
+  /* UI-05: 260px desktop; constrained by container max-width below */
+  max-width: 260px;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  /* UI-04: remove white PNG background via multiply blend */
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0 2px 4px rgba(26, 107, 92, 0.20)) drop-shadow(0 0 12px rgba(36, 138, 118, 0.18));
+}
+
+/* ── Progress bar (UI-08) ── */
+.launch-screen__line-wrap {
+  width: 100%;
+  /* UI-08: 220px desktop — visually balanced beneath the 260px logo */
+  max-width: 220px;
+  /* UI-08: 4px thick — noticeable but not flashy */
+  height: 4px;
+  background-color: var(--color-border);  /* #e2e0d6 — subtle warm track */
+  border-radius: 4px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.launch-screen__line-wrap--visible {
+  opacity: 1;
+}
+
+/* The animated progress fill */
+.launch-screen__line {
+  height: 100%;
+  width: 0%;
+  background-color: var(--color-accent);  /* deep teal #1a6b5c */
+  border-radius: 4px;
+}
+
+.launch-screen__line-wrap--visible .launch-screen__line {
+  /* UI-08: smooth ease-in-out fill over 600ms — easy to notice, not rushed */
+  animation: launch-line-run 600ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+@keyframes launch-line-run {
+  from { width: 0%;   }
+  to   { width: 100%; }
+}
+
+/* ── Caption text ── */
+.launch-screen__caption {
+  font-family: var(--font-sans);
+  font-size: clamp(0.9375rem, 2.2vw, 1.125rem);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  opacity: 0;
+  transition: opacity 250ms ease;
+  margin-top: -2px;
+}
+
+.launch-screen__caption--visible {
+  opacity: 1;
+}
+
+/* ─────────────────────────────────────────
+   REDUCED MOTION — minimal crossfade only
+   ───────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .launch-screen {
+    transition: opacity 150ms ease, visibility 150ms ease;
+  }
+
+  .launch-screen__mark,
+  .launch-screen__line-wrap,
+  .launch-screen__caption {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .launch-screen__line {
+    width: 100% !important;
+    animation: none !important;
+  }
+}
+
+/* ─────────────────────────────────────────
+   MOBILE — ensure it fits any viewport
+   ───────────────────────────────────────── */
+@media (max-width: 480px) {
+  .launch-screen__logo-img {
+    /* UI-05: 200px on mobile */
+    max-width: 200px;
+    filter: drop-shadow(0 1px 2px rgba(26, 107, 92, 0.16)) drop-shadow(0 0 7px rgba(36, 138, 118, 0.14));
+  }
+
+  .launch-screen__line-wrap {
+    /* UI-08: 160px on mobile — proportional to 200px logo */
+    max-width: 160px;
+  }
+
+  .launch-screen__caption {
+    font-size: 0.9375rem;
+  }
+}
