@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="32" height="32">
+  <!-- Warm off-white background with subtle rounding -->
+  <rect width="40" height="40" rx="8" fill="#f6f6f4"/>
+
+  <!--
+    KLU AttendCalc brand mark — reproduced faithfully from IconBrand.
+    Three-shape construction, scaled into a 40×40 viewport with 2px inset.
+
+    Reference: IconBrand uses viewBox="0 0 56 56"
+    Scale factor: (40-4) / 56 = 36/56 ≈ 0.643   (4px total inset = 2px each side)
+    X offset: 2  (left inset)
+    Y offset: 2  (top inset)
+
+    ①  Left pillar:  original x=0 y=22 w=9 h=30
+        scaled:  x = 2+0*0.643 = 2.0
+                 y = 2+22*0.643 = 16.1 → 16
+                 w = 9*0.643 = 5.8 → 5.8
+                 h = 30*0.643 = 19.3 → 19.3
+
+    ②  Center pillar: original x=13 y=4 w=9 h=48
+        scaled:  x = 2+13*0.643 = 10.4
+                 y = 2+4*0.643  = 4.6 → 4.6
+                 w = 9*0.643 = 5.8
+                 h = 48*0.643 = 30.9
+
+    ③  Right arch: original M22,4 C56,4 56,52 56,52 L44,52 C44,52 38,12 22,4 Z
+        scaled (x*0.643+2, y*0.643+2):
+          M 16.1 4.6
+          C 38   4.6  38  35.4  38  35.4
+          L 30.3 35.4
+          C 30.3 35.4  26.4  9.7  16.1  4.6
+          Z
+
+    Color: brand teal #1a6b5c
+  -->
+
+  <!-- ① Short left pillar -->
+  <rect x="2" y="16" width="5.8" height="19.4" rx="1" fill="#1a6b5c"/>
+
+  <!-- ② Tall center pillar -->
+  <rect x="10.4" y="4.6" width="5.8" height="30.8" rx="1" fill="#1a6b5c"/>
+
+  <!-- ③ Right arch -->
+  <path
+    d="M 16.1 4.6 C 38 4.6 38 35.4 38 35.4 L 30.3 35.4 C 30.3 35.4 26.4 9.7 16.1 4.6 Z"
+    fill="#1a6b5c"
+  />
+</svg>

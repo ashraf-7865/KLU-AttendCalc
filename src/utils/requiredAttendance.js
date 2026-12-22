@@ -1,37 +1,29 @@
 /**
  * Required Attendance Calculator — utility functions
  *
- * Rounding policy (KLU ERP Display Upward Rounding)
- * ──────────────────────────────────────────────────
- * Target eligibility is decided using KLU ERP's displayed attendance rule,
- * which applies upward rounding (Math.ceil) to whole numbers.
+ * Rounding & target policy
+ * ────────────────────────
+ * 1. Targets < 100%:
+ *    Uses KLU ERP upward rounding via meetsErpTarget() and ceilPctFromRatio():
+ *      CEILING(((attended + n) / (conducted + n)) * 100) >= target
+ *    Uses exact integer arithmetic to avoid floating-point rounding drift.
  *
- * A student meets their selected ERP target T when:
- *   CEILING(((attended + n) / (conducted + n)) * 100) >= T
- *
- * Example:
- *   Conducted: 38, Attended: 28, Target: 75%
- *   Current: 28/38 = 73.68% → CEIL → 74%
- *   Attend 1 more: 29/39 = 74.36% → CEIL → 75% (Target met! Required: 1)
- *
- * Solves: find the *smallest* non-negative integer n such that
- *   Math.ceil(((attended + n) / (conducted + n)) * 100) >= target
+ * 2. Target === 100% (strict mathematical policy):
+ *    Exact 100% requires attended === conducted (zero absences).
+ *    - If attended === conducted → target already achieved (0 additional classes).
+ *    - If attended < conducted   → impossible regardless of future classes attended.
  */
 
 import {
   isStrictPositiveInteger,
   isStrictNonNegativeInteger,
-  roundPct,
+  ceilPctFromRatio,
   meetsErpTarget,
 } from './attendanceHelpers';
 
 /**
- * Validates raw string inputs from the Required Attendance form.
- *
- * BUG-02 fix: class-count fields validated against the raw string so "82.0"
- * is rejected.
- * BUG-03 fix: target field validated against the raw string.
- * BUG-04 fix: futureAvailable field validated against the raw string.
+ * Validates raw string inputs from the Required Attendance form using strict
+ * whole-number notation for all fields.
  *
  * @param {string} conductedRaw       - Current classes conducted (required)
  * @param {string} attendedRaw        - Current classes attended  (required)
@@ -127,53 +119,51 @@ export function validateInputs(
         futureAvailableError = 'Enter a whole number (e.g. 4, not 4.0).';
       }
     }
-    // valid non-negative integer — no additional business constraint
   }
 
   return { conductedError, attendedError, targetError, futureAvailableError };
 }
 
 /**
- * Computes the required number of additional consecutive classes to attend.
+ * Computes the minimum number of additional consecutive classes to attend
+ * to reach the selected target.
  *
- * BUG-05 fix:
- * 1. Eligibility uses Math.round (via meetsTarget), not a raw comparison.
- * 2. The minimum x is found by iterating from 0 up to futureAvailable
- *    (or until a solution is found without a cap).
- * 3. Reachability uses the full futureAvailable budget with the rounded rule.
- * 4. finalPct is the exact raw percentage at the found x (UI rounds it for
- *    display).
+ * - Eligibility uses meetsErpTarget() (exact integer ceiling for target < 100;
+ *   exact attended === conducted for target === 100).
+ * - Reachability respects futureAvailable when provided.
+ * - displayFinalPct / maxDisplayPct use exact integer ceiling rounding.
  *
  * Assumes inputs have already been validated.
  *
  * Return shape:
- *   { kind: 'already_achieved' }
- *   { kind: 'achievable',  required: number, finalPct: number }
- *   { kind: 'impossible',  maxPct:   number|null }
+ *   { kind: 'already_achieved', required: 0 }
+ *   { kind: 'achievable',  required: number, finalPct: number, displayFinalPct: number }
+ *   { kind: 'impossible',  maxPct:   number|null, maxDisplayPct: number|null }
  *
  * @param {number}      conducted       - Current classes conducted (> 0)
  * @param {number}      attended        - Current classes attended (0 <= attended <= conducted)
- * @param {number}      target          - Target percentage (0 < target <= 100, whole number)
+ * @param {number}      target          - Target percentage (1..100, whole number)
  * @param {number|null} futureAvailable - Optional cap on additional classes (null = no cap)
- * @returns {{ kind: string, required?: number, finalPct?: number, maxPct?: number|null }}
+ * @returns {{ kind: string, required?: number, finalPct?: number, displayFinalPct?: number, maxPct?: number|null, maxDisplayPct?: number|null }}
  */
 export function calculateRequired(conducted, attended, target, futureAvailable) {
-  /* Case 1: already at or above target (ERP ceiling rounded) */
+  /* Case 1: already at or above target (exact equality for 100%, ERP ceiling for < 100%) */
   if (meetsErpTarget(attended, conducted, target)) {
-    return { kind: 'already_achieved' };
+    return { kind: 'already_achieved', required: 0 };
   }
 
   /*
-   * Special case: target === 100
-   * Attending any finite number of classes cannot reach 100% when some
-   * classes were missed (attended < conducted). Truly impossible.
+   * Case 2: target === 100 with at least one missed class (attended < conducted).
+   * Exact 100% can never be recovered by attending finite future classes.
+   * Return maxPct: null so the UI displays the exact 100% impossible message
+   * without contradicting itself via ceiling-rounded maxDisplayPct === 100%.
    */
   if (target === 100) {
-    return _impossibleResult(conducted, attended, futureAvailable);
+    return { kind: 'impossible', maxPct: null, maxDisplayPct: null };
   }
 
   /*
-   * When a future-class cap applies, check whether the target is
+   * Case 3: When a future-class cap applies, check whether the target is
    * reachable by attending every available future class.
    */
   if (futureAvailable !== null) {
@@ -185,27 +175,19 @@ export function calculateRequired(conducted, attended, target, futureAvailable) 
   }
 
   /*
-   * Closed-form lower bound for CEILING(((A + n) / (C + n)) * 100) >= T:
-   *
-   * CEILING(x) >= T  <=>  x > T - 1  for integer T
-   * ((A + n) / (C + n)) * 100 > T - 1
-   * 100 * (A + n) > (T - 1) * (C + n)
-   * (101 - T) * n > (T - 1) * C - 100 * A
-   *
-   * For T <= 100, (101 - T) >= 1.
-   * If numerator = (T - 1) * C - 100 * A > 0:
-   *   n >= Math.floor(numerator / (101 - T)) + 1
+   * Closed-form lower bound for CEILING(((A + n) / (C + n)) * 100) >= T (1 <= T <= 99):
+   *   100 * (A + n) > (T - 1) * (C + n)
+   *   (101 - T) * n > (T - 1) * C - 100 * A
    */
   const numerator = (target - 1) * conducted - 100 * attended;
   const denominator = 101 - target;
   let n = numerator > 0 ? Math.floor(numerator / denominator) + 1 : 0;
 
-  /* Cap n at futureAvailable when a limit is set */
   if (futureAvailable !== null) {
     n = Math.min(n, futureAvailable);
   }
 
-  /* Step up until the ERP ceiling condition is satisfied */
+  /* Verify exact integer ERP ceiling condition */
   while (!meetsErpTarget(attended + n, conducted + n, target)) {
     n += 1;
     if (futureAvailable !== null && n > futureAvailable) {
@@ -213,14 +195,15 @@ export function calculateRequired(conducted, attended, target, futureAvailable) 
     }
   }
 
-  /* Step down to verify the absolute minimum n */
+  /* Step down to guarantee the absolute minimum n */
   while (n > 0 && meetsErpTarget(attended + n - 1, conducted + n - 1, target)) {
     n -= 1;
   }
 
   const finalPct = ((attended + n) / (conducted + n)) * 100;
+  const displayFinalPct = ceilPctFromRatio(attended + n, conducted + n);
 
-  return { kind: 'achievable', required: n, finalPct };
+  return { kind: 'achievable', required: n, finalPct, displayFinalPct };
 }
 
 /**
@@ -230,16 +213,17 @@ export function calculateRequired(conducted, attended, target, futureAvailable) 
  * @param {number}      conducted
  * @param {number}      attended
  * @param {number|null} futureAvailable
- * @returns {{ kind: 'impossible', maxPct: number|null }}
+ * @returns {{ kind: 'impossible', maxPct: number|null, maxDisplayPct: number|null }}
  */
 function _impossibleResult(conducted, attended, futureAvailable) {
   if (futureAvailable === null) {
-    /* No cap but target is 100% — truly impossible */
-    return { kind: 'impossible', maxPct: null };
+    return { kind: 'impossible', maxPct: null, maxDisplayPct: null };
   }
-  const maxPct =
-    ((attended + futureAvailable) / (conducted + futureAvailable)) * 100;
-  return { kind: 'impossible', maxPct };
+  const maxAttended  = attended + futureAvailable;
+  const maxConducted = conducted + futureAvailable;
+  const maxPct = (maxAttended / maxConducted) * 100;
+  const maxDisplayPct = ceilPctFromRatio(maxAttended, maxConducted);
+  return { kind: 'impossible', maxPct, maxDisplayPct };
 }
 
 /**

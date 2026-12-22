@@ -1,17 +1,18 @@
 /**
  * Individual Attendance Calculator — utility functions
  *
- * Formula: Math.ceil((attended / conducted) * 100)
- * This matches the currently observed ERP behaviour for this project.
- *
- * BUG-02 fix: class-count fields now validated against the raw input string
- * before numeric conversion, so "82.0" is rejected.
+ * Formula: ceilPctFromRatio(attended, conducted)
+ * Exact integer implementation of CEILING((attended / conducted) * 100),
+ * matching observed KLU ERP behaviour without floating-point rounding drift.
  */
 
 import {
   isStrictPositiveInteger,
   isStrictNonNegativeInteger,
+  ceilPctFromRatio,
 } from './attendanceHelpers';
+
+export { getAttendanceStatus } from './attendanceHelpers';
 
 /**
  * Validates the raw string inputs from the form.
@@ -67,30 +68,13 @@ export function validateInputs(conductedRaw, attendedRaw) {
 }
 
 /**
- * Computes the attendance percentage.
+ * Computes the attendance percentage using exact integer ceiling rounding.
  * Assumes inputs have already been validated.
  *
  * @param {number} conducted - Total classes conducted (> 0)
  * @param {number} attended  - Total classes attended  (0 <= attended <= conducted)
- * @returns {number} Attendance percentage as a whole number (Math.ceil applied)
+ * @returns {number} Attendance percentage as a whole number (ERP ceiling rounding)
  */
 export function calculateAttendance(conducted, attended) {
-  const rawPercentage = (attended / conducted) * 100;
-  return Math.ceil(rawPercentage);
-}
-
-/**
- * Returns a status descriptor for the given attendance percentage.
- *
- * @param {number} percentage
- * @returns {{ label: string, level: 'eligible'|'below85'|'below75' }}
- */
-export function getAttendanceStatus(percentage) {
-  if (percentage >= 85) {
-    return { label: 'Eligible', level: 'eligible' };
-  }
-  if (percentage >= 75) {
-    return { label: 'Below 85%', level: 'below85' };
-  }
-  return { label: 'Below 75%', level: 'below75' };
+  return ceilPctFromRatio(attended, conducted);
 }

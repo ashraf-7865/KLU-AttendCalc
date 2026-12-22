@@ -2,22 +2,22 @@
  * Future Attendance Calculator — utility functions
  *
  * Formula:
- *   futureAttendance = Math.ceil(
- *     ((currentAttended + futureAttendedClasses) /
- *      (currentConducted + futureClasses)) * 100
+ *   futureAttendance = ceilPctFromRatio(
+ *     currentAttended + futureAttendedClasses,
+ *     currentConducted + futureClasses
  *   )
  *
- * Math.ceil is used to match the currently observed ERP display behaviour
- * for this project. It is NOT an officially documented KLU rounding rule.
- *
- * BUG-02 fix: class-count fields now validated against the raw input string
- * before numeric conversion, so "82.0" is rejected.
+ * Exact integer implementation of CEILING(((ca + fa) / (cc + fc)) * 100),
+ * matching observed KLU ERP behaviour without floating-point rounding drift.
  */
 
 import {
   isStrictPositiveInteger,
   isStrictNonNegativeInteger,
+  ceilPctFromRatio,
 } from './attendanceHelpers';
+
+export { getAttendanceStatus } from './attendanceHelpers';
 
 /**
  * Validates all four raw string inputs from the form.
@@ -126,7 +126,7 @@ export function validateInputs(
 }
 
 /**
- * Computes the projected attendance percentage.
+ * Computes the projected attendance percentage using exact integer ceiling rounding.
  * Assumes inputs have already been validated.
  *
  * When futureClasses === 0 and futureAttendedClasses === 0, the result
@@ -136,7 +136,7 @@ export function validateInputs(
  * @param {number} currentAttended       - Total current classes attended (0 <= x <= currentConducted)
  * @param {number} futureClasses         - Future classes that will be conducted (>= 0)
  * @param {number} futureAttendedClasses - Future classes the student will attend (0 <= x <= futureClasses)
- * @returns {number} Projected attendance as a whole-number percentage (Math.ceil applied)
+ * @returns {number} Projected attendance as a whole-number percentage (ERP ceiling rounding)
  */
 export function calculateFutureAttendance(
   currentConducted,
@@ -146,18 +146,5 @@ export function calculateFutureAttendance(
 ) {
   const futureConducted = currentConducted + futureClasses;
   const futureAttended  = currentAttended  + futureAttendedClasses;
-  const rawPercentage   = (futureAttended / futureConducted) * 100;
-  return Math.ceil(rawPercentage);
-}
-
-/**
- * Returns a status descriptor for the given attendance percentage.
- *
- * @param {number} percentage
- * @returns {{ label: string, level: 'eligible'|'below85'|'below75' }}
- */
-export function getAttendanceStatus(percentage) {
-  if (percentage >= 85) return { label: 'Eligible',   level: 'eligible' };
-  if (percentage >= 75) return { label: 'Below 85%',  level: 'below85'  };
-  return                       { label: 'Below 75%',  level: 'below75'  };
+  return ceilPctFromRatio(futureAttended, futureConducted);
 }

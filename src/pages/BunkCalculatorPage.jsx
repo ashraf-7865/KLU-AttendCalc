@@ -80,11 +80,18 @@ function BunkCalculatorPage({ onBack }) {
   }
 
   /* ── Helper: colour class for displayed attendance-after tier ── */
-  function getPctTierClass(pct) {
-    const rounded = Math.ceil(pct);
-    if (rounded >= 85) return 'bac-result__stat--eligible';
-    if (rounded >= 75) return 'bac-result__stat--below85';
+  function getPctTierClass(displayPct) {
+    if (displayPct >= 85) return 'bac-result__stat--eligible';
+    if (displayPct >= 75) return 'bac-result__stat--below85';
     return 'bac-result__stat--below75';
+  }
+
+  /* ── Helper: avoid showing "100% is below 100%" when 100/101 ceiling rounds up ── */
+  function formatBelowTargetCurrentPct(res) {
+    if (res.target === 100 && res.currentDisplayPct === 100) {
+      return `${parseFloat(res.currentPct.toFixed(2))}%`;
+    }
+    return `${res.currentDisplayPct}%`;
   }
 
   return (
@@ -242,11 +249,13 @@ function BunkCalculatorPage({ onBack }) {
               </div>
               <div className="bac-result__headline">Target not currently met</div>
               <div className="bac-result__sub">
-                Your current attendance ({Math.ceil(result.currentPct)}%) is below the selected target ({result.target}%).
+                Your current attendance ({formatBelowTargetCurrentPct(result)}) is below the selected target ({result.target}%).
               </div>
               <div className="bac-result__zero">Additional classes you can miss: 0</div>
               <div className="bac-result__sub">
-                Your current attendance is below the selected target. Attend upcoming classes to improve it.
+                {result.target === 100
+                  ? 'A 100% attendance target requires zero absences and cannot be recovered once a class is missed.'
+                  : 'Your current attendance is below the selected target. Attend upcoming classes to improve it.'}
               </div>
             </div>
           )}
@@ -264,7 +273,7 @@ function BunkCalculatorPage({ onBack }) {
                 <div className="bac-result__stat">
                   <span className="bac-result__stat-label">Current Attendance</span>
                   <span className="bac-result__stat-value">
-                    {Math.ceil(result.currentPct)}%
+                    {result.currentDisplayPct}%
                   </span>
                 </div>
 
@@ -279,25 +288,31 @@ function BunkCalculatorPage({ onBack }) {
                 {/* Maximum Classes You Can Miss */}
                 <div className={`bac-result__stat ${result.bunkable === 0 ? 'bac-result__stat--zero' : 'bac-result__stat--highlight'}`}>
                   <span className="bac-result__stat-label">Maximum Classes You Can Miss</span>
-                  <span className="bac-result__stat-value">{result.bunkable}</span>
+                  <span className="bac-result__stat-value">
+                    {result.bunkable === null ? 'Unlimited' : result.bunkable}
+                  </span>
                 </div>
 
                 {/* Attendance After Missing X Classes */}
-                <div className={`bac-result__stat ${getPctTierClass(result.finalPct)}`}>
+                <div className={`bac-result__stat ${getPctTierClass(result.finalDisplayPct)}`}>
                   <span className="bac-result__stat-label">
-                    Attendance After Missing {result.bunkable} Class{result.bunkable !== 1 ? 'es' : ''}
+                    {result.bunkable === null
+                      ? 'Minimum Attendance Maintained'
+                      : `Attendance After Missing ${result.bunkable} Class${result.bunkable !== 1 ? 'es' : ''}`}
                   </span>
                   <span className="bac-result__stat-value">
-                    {Math.ceil(result.finalPct)}%
+                    {result.finalDisplayPct}%
                   </span>
                 </div>
               </div>
 
               {/* Explanation note */}
               <p className="bac-result__note">
-                {result.bunkable === 0
-                  ? 'You cannot safely miss another class while maintaining your target.'
-                  : `You can miss ${result.bunkable} more class${result.bunkable !== 1 ? 'es' : ''} and remain at or above your target.`
+                {result.bunkable === null
+                  ? 'With ceiling rounding, any positive attendance remains at or above 1%.'
+                  : result.bunkable === 0
+                    ? 'You cannot safely miss another class while maintaining your target.'
+                    : `You can miss ${result.bunkable} more class${result.bunkable !== 1 ? 'es' : ''} and remain at or above your target.`
                 }
               </p>
             </div>

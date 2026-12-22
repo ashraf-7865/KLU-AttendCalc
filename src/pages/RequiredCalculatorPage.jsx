@@ -4,6 +4,7 @@ import {
   calculateRequired,
   formatPct,
 } from '../utils/requiredAttendance';
+import { ceilPctFromRatio } from '../utils/attendanceHelpers';
 import './RequiredCalculatorPage.css';
 import { IconTarget } from '../components/Icons';
 
@@ -52,9 +53,10 @@ function RequiredCalculatorPage({ onBack }) {
     const F = futureAvailable.trim() === '' ? null : Number(futureAvailable);
 
     const currentPct = (A / C) * 100;
+    const currentDisplayPct = ceilPctFromRatio(A, C);
     const raw = calculateRequired(C, A, T, F);
 
-    setResult({ ...raw, currentPct, target: T });
+    setResult({ ...raw, currentPct, currentDisplayPct, target: T });
   }
 
   /* ── Reset handler ── */
@@ -96,10 +98,9 @@ function RequiredCalculatorPage({ onBack }) {
   }
 
   /* ── Helpers for result rendering ── */
-  function getPctTierClass(pct) {
-    const rounded = Math.ceil(pct);
-    if (rounded >= 85) return 'rac-result__stat--eligible';
-    if (rounded >= 75) return 'rac-result__stat--below85';
+  function getPctTierClass(displayPct) {
+    if (displayPct >= 85) return 'rac-result__stat--eligible';
+    if (displayPct >= 75) return 'rac-result__stat--below85';
     return 'rac-result__stat--below75';
   }
 
@@ -285,7 +286,7 @@ function RequiredCalculatorPage({ onBack }) {
               </div>
               <div className="rac-result__headline">Target already achieved</div>
               <div className="rac-result__sub">
-                You do not need additional classes to reach this target.
+                Additional classes required: <strong>0</strong>. You do not need additional classes to reach this target.
               </div>
             </div>
           )}
@@ -302,7 +303,7 @@ function RequiredCalculatorPage({ onBack }) {
                 <div className="rac-result__stat">
                   <span className="rac-result__stat-label">Current Attendance</span>
                   <span className="rac-result__stat-value">
-                    {Math.ceil(result.currentPct)}%
+                    {result.currentDisplayPct}%
                   </span>
                 </div>
 
@@ -321,10 +322,10 @@ function RequiredCalculatorPage({ onBack }) {
                 </div>
 
                 {/* Attendance after */}
-                <div className={`rac-result__stat ${getPctTierClass(result.finalPct)}`}>
+                <div className={`rac-result__stat ${getPctTierClass(result.displayFinalPct)}`}>
                   <span className="rac-result__stat-label">Attendance After Reaching Target</span>
                   <span className="rac-result__stat-value">
-                    {Math.ceil(result.finalPct)}%
+                    {result.displayFinalPct}%
                   </span>
                 </div>
               </div>
@@ -346,10 +347,10 @@ function RequiredCalculatorPage({ onBack }) {
                 </svg>
               </div>
               <div className="rac-result__headline">Target cannot be reached</div>
-              {result.maxPct !== null ? (
+              {result.maxDisplayPct !== null ? (
                 <div className="rac-result__sub">
                   Maximum possible attendance with the available classes:{' '}
-                  <strong>{Math.ceil(result.maxPct)}%</strong>
+                  <strong>{result.maxDisplayPct}%</strong>
                 </div>
               ) : (
                 <div className="rac-result__sub">

@@ -7,7 +7,7 @@ import {
   hasNoSubjectErrors,
   validatePlanInputs,
   hasNoPlanErrors,
-  calculatePlanProjection,
+  calculatePlanDisplayPct,
   getTotalFutureClasses,
   getTotalPlannedClasses,
   buildPlanLabel,
@@ -196,9 +196,8 @@ function FuturePlannerPage({ onBack }) {
           return { ...plan, errors: newPlanErrors, result: null };
         }
 
-        /* All plan inputs valid — compute projection */
-        const rawPct       = calculatePlanProjection(orderedSelected, subjectValues, plan.values);
-        const displayPct   = Math.ceil(rawPct);
+        /* All plan inputs valid — compute projection using exact integer arithmetic */
+        const displayPct   = calculatePlanDisplayPct(orderedSelected, subjectValues, plan.values);
         const status       = getAttendanceStatus(displayPct);
         const label        = buildPlanLabel(orderedSelected, plan.values);
         const totalFuture  = getTotalFutureClasses(orderedSelected, plan.values);
